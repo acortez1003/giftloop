@@ -60,7 +60,7 @@ function Layout() {
             </main>
 
             <footer className="text-center py-4 text-sm text-gray-400">
-                <a href="https://github.com/your-username" className="hover:underline">GitHub</a>
+                <a href="https://github.com/acortez1003" className="hover:underline">GitHub</a>
             </footer>
         </div>
     );

@@ -52,6 +52,11 @@ def login_user():
 
     return jsonify({"id": existing.id, "username": existing.username}), 200
 
+@users_bp.route('/api/logout', methods=['POST'])
+def logout():
+    session.clear()
+    return jsonify({"message": "logged out"}), 200
+
 @users_bp.route('/api/me', methods=['GET'])
 def get_current_user():
     user_id = session.get('user_id')

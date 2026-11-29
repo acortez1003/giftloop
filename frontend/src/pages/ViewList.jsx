@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import GuestSelectionPromptModal from "../components/GuestSelectionPromptModal";
 import Button from "../components/Button";
+import GiftPromptModal from '../components/GiftPromptModal';
 
 function ViewList() {
     const { token } = useParams();
 
     const [message, setMessage] = useState('');
-
+    const [showGiftPrompt, setShowGiftPrompt] = useState(false);
     const [showGuestPrompt, setShowGuestPrompt] = useState(true);
     const [listData, setListData] = useState(null);
     const [guestData, setGuestData] = useState(null);
@@ -118,15 +119,18 @@ function ViewList() {
                     {isRecipient ? (
                         <div className="mb-6">
                             <p className="text-sm text-gray-500 mb-3">You are the recipient</p>
-                            <form onSubmit={handleAddGift} className="flex gap-2">
-                                <input
-                                    placeholder="gift name"
-                                    value={giftName}
-                                    onChange={(e) => setGiftName(e.target.value)}
-                                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            <Button onClick={() => setShowGiftPrompt(true)}>
+                                Add Gift
+                            </Button>
+                            {showGiftPrompt && (
+                                <GiftPromptModal
+                                token={listData.token}
+                                onClose={() => setShowGiftPrompt(false)}
+                                onGiftAdded={gift => {
+                                    setGiftData((prev) => [...prev, gift]);;
+                                }}
                                 />
-                                <Button type="submit">Add Gift</Button>
-                            </form>
+                            )}
                         </div>
                     ) : (
                         <p className="text-sm text-gray-500 mb-6">You are a list member</p>
