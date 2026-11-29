@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import AuthPromptModal from "../components/AuthPromptModal";
-import GuestNamePromptModal from "../components/GuestNamePromptModal";
+import AuthPromptModal from "../components/AuthPromptModal"
+import GuestNamePromptModal from "../components/GuestNamePromptModal"
+import Button from "../components/Button"
 
 function MyLists() {
     const navigate = useNavigate();
@@ -130,100 +131,128 @@ function MyLists() {
     }
 
     return (
-        <div>
-            <h1>Welcome to GiftLoop</h1>
-            <form onSubmit={handleCreateList}>
-                <input value={listName} onChange={(e) => setListName(e.target.value)} placeholder="List name" />
-                <button type="submit">Create List</button>
+        <div className="max-w-2xl mx-auto px-4 py-8">
+            <h1 className="text-2xl font-bold mb-6">Welcome to GiftLoop</h1>
+
+            {/* Create List */}
+            <form onSubmit={handleCreateList} className="flex gap-2 mb-10">
+                <input
+                    value={listName}
+                    onChange={(e) => setListName(e.target.value)}
+                    placeholder="List name"
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <Button type="submit">Create List</Button>
             </form>
 
             {showGuestPrompt && (
-            <GuestNamePromptModal
-                token={pendingListToken}
-                onClose={() => setShowGuestPrompt(false)}
-                onNameSuccess={(data) => {
-                    navigate(`/lists/${pendingListToken}`);
-                }}
-            />
+                <GuestNamePromptModal
+                    token={pendingListToken}
+                    onClose={() => setShowGuestPrompt(false)}
+                    onNameSuccess={(data) => {
+                        navigate(`/lists/${pendingListToken}`);
+                    }}
+                />
             )}
 
-            <h2>My Lists</h2>
-            {myLists && myLists.length > 0 ? (
-                <ul>
-                    {myLists.map((list) => (
-                        <li key={list.id}>
-                            {list.name}
-                            <button onClick={() => handleViewList(list.token)}>View List</button>
-                            <button onClick={() => handleDeleteList(list.id)}>Delete</button>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p>You have no lists</p>
-            )}
+            {/* My Lists */}
+            <section className="mb-8">
+                <h2 className="text-lg font-semibold mb-3">My Lists</h2>
+                {myLists && myLists.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                        {myLists.map((list) => (
+                            <div key={list.id} className="flex items-center justify-between bg-white rounded-lg shadow-sm p-4">
+                                <span className="font-medium">{list.name}</span>
+                                <div className="flex gap-2">
+                                    <Button onClick={() => handleViewList(list.token)}>View List</Button>
+                                    <Button variant="danger" onClick={() => handleDeleteList(list.id)}>Delete</Button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-gray-500 text-sm">You have no lists</p>
+                )}
+            </section>
 
-            <h2>Joined Lists</h2>
-            {joinedLists && joinedLists.length > 0 ? (
-                <ul>
-                    {joinedLists.map((list) => (
-                        <li key={list.id}>
-                            {list.name}
-                            <button onClick={() => handleViewList(list.token)}>
-                                View List
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p>You haven't joined any lists</p>
-            )}
+            {/* Joined Lists */}
+            <section className="mb-8">
+                <h2 className="text-lg font-semibold mb-3">Joined Lists</h2>
+                {joinedLists && joinedLists.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                        {joinedLists.map((list) => (
+                            <div key={list.id} className="flex items-center justify-between bg-white rounded-lg shadow-sm p-4">
+                                <span className="font-medium">{list.name}</span>
+                                <Button onClick={() => handleViewList(list.token)}>View List</Button>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-gray-500 text-sm">You haven't joined any lists</p>
+                )}
+            </section>
 
-            <h2>My Groups</h2>
-            <form onSubmit={handleCreateGroup}>
-                <input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="Group name" />
-                <button type="submit">Create Group</button>
+            <hr className="border-gray-200 mb-8" />
+
+            {/* Create Group */}
+            <h2 className="text-lg font-semibold mb-3">My Groups</h2>
+            <form onSubmit={handleCreateGroup} className="flex gap-2 mb-6">
+                <input
+                    value={groupName}
+                    onChange={(e) => setGroupName(e.target.value)}
+                    placeholder="Group name"
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <Button type="submit">Create Group</Button>
             </form>
 
             {showAuthPrompt && (
-                <AuthPromptModal 
+                <AuthPromptModal
                     onClose={() => setShowAuthPrompt(false)}
                     onLoginSuccess={(user) => {
                         console.log('Logged in as', user.username);
                     }}
                     onRegisterSuccess={(user) => {
-                        console.log('Registered as', user.username)
+                        console.log('Registered as', user.username);
                     }}
                 />
             )}
 
-            {myGroups && myGroups.length > 0 ? (
-                <ul>
-                    {myGroups.map((group) => (
-                        <li key={group.id}>
-                            {group.name}
-                            <button onClick={() => handleViewGroup(group.token)}>View Group</button>
-                            <button onClick={() => handleDeleteGroup(group.id)}>Delete</button>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p>You have no groups</p>
-            )}
-            <h2>Joined Groups</h2>
-            {joinedGroups && joinedGroups.length > 0 ? (
-                <ul>
-                    {joinedGroups.map((group) => (
-                        <li key={group.id}>
-                            {group.name}
-                            <button onClick={() => handleViewGroup(group.token)}>
-                                View Group
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p>You haven't joined any groups</p>
-            )}
+            {/* My Groups */}
+            <section className="mb-8">
+                {myGroups && myGroups.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                        {myGroups.map((group) => (
+                            <div key={group.id} className="flex items-center justify-between bg-white rounded-lg shadow-sm p-4">
+                                <span className="font-medium">{group.name}</span>
+                                <div className="flex gap-2">
+                                    <Button onClick={() => handleViewGroup(group.token)}>View Group</Button>
+                                    <Button variant="danger" onClick={() => handleDeleteGroup(group.id)}>Delete</Button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-gray-500 text-sm">You have no groups</p>
+                )}
+            </section>
+
+            {/* Joined Groups */}
+            <section>
+                <h2 className="text-lg font-semibold mb-3">Joined Groups</h2>
+                {joinedGroups && joinedGroups.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                        {joinedGroups.map((group) => (
+                            <div key={group.id} className="flex items-center justify-between bg-white rounded-lg shadow-sm p-4">
+                                <span className="font-medium">{group.name}</span>
+                                <Button onClick={() => handleViewGroup(group.token)}>View Group</Button>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="text-gray-500 text-sm">You haven't joined any groups</p>
+                )}
+            </section>
         </div>
     );
 }

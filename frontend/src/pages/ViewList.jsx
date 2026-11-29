@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import GuestSelectionPromptModal from "../components/GuestSelectionPromptModal";
+import Button from "../components/Button";
 
 function ViewList() {
     const { token } = useParams();
@@ -98,9 +99,9 @@ function ViewList() {
     }
     
     return (
-        <div>
+        <div className="max-w-2xl mx-auto px-4 py-8">
             {!listData ? (
-                <p>Loading...</p>
+                <p className="text-gray-500 text-sm">Loading...</p>
             ) : needsIdentity && showGuestPrompt ? (
                 <GuestSelectionPromptModal
                     joinUrl={`${import.meta.env.VITE_API_URL}/api/lists/${token}/join`}
@@ -112,44 +113,53 @@ function ViewList() {
                 />
             ) : (
                 <div>
-                    <h1>Page for {listData.name}</h1>
+                    <h1 className="text-2xl font-bold mb-4">{listData.name}</h1>
+
                     {isRecipient ? (
-                        <div>
-                        <p>You are the recipient</p>
-                        <form onSubmit={handleAddGift}>
-                            <input placeholder="gift name" value={giftName} onChange={(e) => setGiftName(e.target.value)}/>
-                            <button type="submit">Add Gift</button>
-                        </form>
+                        <div className="mb-6">
+                            <p className="text-sm text-gray-500 mb-3">You are the recipient</p>
+                            <form onSubmit={handleAddGift} className="flex gap-2">
+                                <input
+                                    placeholder="gift name"
+                                    value={giftName}
+                                    onChange={(e) => setGiftName(e.target.value)}
+                                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                                <Button type="submit">Add Gift</Button>
+                            </form>
                         </div>
                     ) : (
-                        <p>You are a list member</p>
+                        <p className="text-sm text-gray-500 mb-6">You are a list member</p>
                     )}
+
+                    {message && <p className="text-red-600 text-sm mb-4">{message}</p>}
+
                     {giftData && giftData.length > 0 ? (
-                        <ul>
+                        <div className="flex flex-col gap-2">
                             {giftData.map((gift) => (
-                                <li key={gift.id}>
-                                    {gift.name}
-                                    {isRecipient ? (
-                                        <>
-                                        <button type="button" onClick={() => handleDelete(gift.id)}>
-                                            Delete
-                                        </button>
-                                        </>
-                                    ) : (
-                                        <>
-                                        <button type="button" onClick={() => handleClaim(gift.id, "want_to_buy")}>
-                                            Want to Buy
-                                        </button>
-                                        <button type="button" onClick={() => handleClaim(gift.id, "bought")}>
-                                            Bought
-                                        </button>
-                                        </>
-                                    )}
-                                </li>
+                                <div key={gift.id} className="flex items-center justify-between bg-white rounded-lg shadow-sm p-4">
+                                    <span className="font-medium">{gift.name}</span>
+                                    <div className="flex gap-2">
+                                        {isRecipient ? (
+                                            <Button variant="danger" onClick={() => handleDelete(gift.id)}>
+                                                Delete
+                                            </Button>
+                                        ) : (
+                                            <>
+                                                <Button variant="secondary" onClick={() => handleClaim(gift.id, "want_to_buy")}>
+                                                    Want to Buy
+                                                </Button>
+                                                <Button onClick={() => handleClaim(gift.id, "bought")}>
+                                                    Bought
+                                                </Button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
                             ))}
-                        </ul>
+                        </div>
                     ) : (
-                        <p>No gifts to show</p>
+                        <p className="text-gray-500 text-sm">No gifts to show</p>
                     )}
                 </div>
             )}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from './Button';
 
 function GuestNamePromptModal({ token, onClose, onNameSuccess }) {
   const [name, setName] = useState('');
@@ -29,18 +30,23 @@ function GuestNamePromptModal({ token, onClose, onNameSuccess }) {
     }
   }
 
-  return (
-    <div className="modal-overlay">
-      <div className="modal">
-        <p>Please enter a name.</p>
-        <form onSubmit={handleSubmit}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex" />
-          <button type="submit">Enter</button>
-        </form>
-        {message && <p>{message}</p>}
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
+        <div className="bg-white rounded-lg p-6 w-full max-w-sm">
+          <p className="text-sm font-medium mb-3">Please enter a name.</p>
+          <form onSubmit={handleSubmit} className="flex gap-2">
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Alex"
+              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <Button type="submit">Enter</Button>
+          </form>
+          {message && <p className="text-red-600 text-sm mt-3">{message}</p>}
+        </div>
       </div>
-    </div>
-  );
+    );
 }
 
 export  default GuestNamePromptModal;

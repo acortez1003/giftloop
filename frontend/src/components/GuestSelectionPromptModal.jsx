@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from './Button';
 
 function GuestSelectionPromptModal({ joinUrl, existingGuests, onClose, onIdentitySuccess }) {
     const [existingGuest, setExistingGuest] = useState(null);
@@ -46,32 +47,41 @@ function GuestSelectionPromptModal({ joinUrl, existingGuests, onClose, onIdentit
     }
 
     return (
-        <div className="modal-overlay">
-            <div className="modal">
-                <p>Already apart of this list? Choose your name:</p>
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
+            <div className="bg-white rounded-lg p-6 w-full max-w-sm">
+                <p className="text-sm font-medium mb-3">Already a part of this list? Choose your name:</p>
+
                 {existingGuests.length > 0 ? (
-                    <form id="guest-form" onSubmit={handleSelectExisting}>
-                        <select onChange={(e) => setExistingGuest(e.target.value)} required defaultValue="">
+                    <form id="guest-form" onSubmit={handleSelectExisting} className="flex gap-2 mb-6">
+                        <select
+                            onChange={(e) => setExistingGuest(e.target.value)}
+                            required
+                            defaultValue=""
+                            className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
                             <option value="" disabled>Select your name</option>
                             {existingGuests.map((guest) => (
                                 <option key={guest.id} value={guest.id}>{guest.display_name}</option>
                             ))}
                         </select>
-                        <button type="submit">Submit</button>
+                        <Button type="submit">Submit</Button>
                     </form>
                 ) : (
-                    <p>No guests to choose from</p>
+                    <p className="text-sm text-gray-500 mb-6">No guests to choose from</p>
                 )}
-                <p>New? Choose your name</p>
-                <form onSubmit={handleNewGuest}>
-                    <input 
-                        value={displayName} 
-                        onChange={(e) => setDisplayName(e.target.value)} 
-                        placeholder="Alex" 
+
+                <p className="text-sm font-medium mb-3">New? Choose your name</p>
+                <form onSubmit={handleNewGuest} className="flex gap-2">
+                    <input
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        placeholder="Alex"
+                        className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
-                    <button type="submit">Enter</button>
+                    <Button type="submit">Enter</Button>
                 </form>
-                {message && <p>{message}</p>}
+
+                {message && <p className="text-red-600 text-sm mt-3">{message}</p>}
             </div>
         </div>
     );
