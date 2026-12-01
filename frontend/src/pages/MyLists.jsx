@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthPromptModal from "../components/AuthPromptModal"
 import GuestNamePromptModal from "../components/GuestNamePromptModal"
+import ListPromptModal from "../components/ListPromptModal"
 import Button from "../components/Button"
 
 function MyLists() {
@@ -17,34 +18,9 @@ function MyLists() {
 
     const [showAuthPrompt, setShowAuthPrompt] = useState(false);
     const [showGuestPrompt, setShowGuestPrompt] = useState(false);
+    const [showListPrompt, setShowListPrompt] = useState(false);
 
     // List functions
-    async function handleCreateList(e) {
-        e.preventDefault();
-
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/lists`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ name: listName })
-        });
-
-        if (res.status === 401) {
-            setShowAuthPrompt(true);
-            return;
-        }
-
-        const data = await res.json();
-
-        if (data.needs_identity) {
-            setPendingListToken(data.token);
-            setShowGuestPrompt(true);
-            return;
-        }
-
-        navigate(`/lists/${data.token}`);
-    }
-
     useEffect(() => {
         async function fetchMyLists() {
             const res = await fetch(`${import.meta.env.VITE_API_URL}/api/users/me/lists`, {
@@ -135,15 +111,21 @@ function MyLists() {
             <h1 className="text-2xl font-bold mb-6">Welcome to GiftLoop</h1>
 
             {/* Create List */}
-            <form onSubmit={handleCreateList} className="flex gap-2 mb-10">
-                <input
-                    value={listName}
-                    onChange={(e) => setListName(e.target.value)}
-                    placeholder="List name"
-                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            {showListPrompt && (
+                <ListPromptModal
+                    onClose={() => setShowListPrompt(false)}
+                    onListAdded={(data) => {
+                        setMyLists((prev) => [...prev, data]);
+                        setShowListPrompt(false);
+                        navigate(`/lists/${data.token}`);
+                    }}
+                    onNeedsIdentity={(token) => {
+                        setShowListPrompt(false);
+                        setPendingListToken(token);
+                        setShowGuestPrompt(true);
+                    }}
                 />
-                <Button type="submit">Create List</Button>
-            </form>
+            )}
 
             {showGuestPrompt && (
                 <GuestNamePromptModal
@@ -157,7 +139,9 @@ function MyLists() {
 
             {/* My Lists */}
             <section className="mb-8">
-                <h2 className="text-lg font-semibold mb-3">My Lists</h2>
+                <h2 className="text-lg font-semibold mb-3">My Lists
+                    <Button onClick={() => setShowListPrompt(true)} className="mx-2">+</Button>
+                </h2>
                 {myLists && myLists.length > 0 ? (
                     <div className="flex flex-col gap-2">
                         {myLists.map((list) => (
