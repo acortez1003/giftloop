@@ -1,10 +1,13 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import AuthPromptModal from './AuthPromptModal';
+import Button from './Button';
 
 function Layout() {
     const navigate = useNavigate();
     const [currentUser, setCurrentUser] = useState(null);
     const [showMenu, setShowMenu] = useState(false);
+    const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
     useEffect(() => {
         async function checkSession() {
@@ -35,11 +38,13 @@ function Layout() {
 
                 <div className="relative">
                     {currentUser ? (
-                        <button onClick={() => setShowMenu(!showMenu)} className="text-sm font-medium">
+                        <Button variant="secondary" onClick={() => setShowMenu(!showMenu)} className="text-sm font-medium">
                             {currentUser.username}
-                        </button>
+                        </Button>
                     ) : (
-                        <span className="text-sm text-gray-500">Not logged in</span>
+                        <Button variant="secondary" onClick={() => setShowAuthPrompt(!showAuthPrompt)} className="text-sm font-medium">
+                            Register/Log in
+                        </Button>
                     )}
 
                     {showMenu && currentUser && (
@@ -51,6 +56,14 @@ function Layout() {
                                 Log out
                             </button>
                         </div>
+                    )}
+
+                    {showAuthPrompt && !currentUser && (
+                        <AuthPromptModal
+                        onClose={() => setShowAuthPrompt(false)}
+                        onLoginSuccess={user => {setCurrentUser(user)}}
+                        onRegisterSuccess={user => {setCurrentUser(user)}}
+                        />
                     )}
                 </div>
             </header>
