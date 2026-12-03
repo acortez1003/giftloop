@@ -4,6 +4,7 @@ import Button from './Button';
 function AuthPromptModal({ onClose, onLoginSuccess, onRegisterSuccess }) {
     const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
+    const [displayName, setDisplayName] = useState('');
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [newPassword, setNewPassword] = useState('');
@@ -36,7 +37,7 @@ function AuthPromptModal({ onClose, onLoginSuccess, onRegisterSuccess }) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ username, email, password: newPassword})
+            body: JSON.stringify({ display_name: displayName, username, email, password: newPassword})
         });
 
         const data = await res.json();
@@ -75,6 +76,12 @@ function AuthPromptModal({ onClose, onLoginSuccess, onRegisterSuccess }) {
 
                 <p className="text-sm font-medium mb-3">New? Please register an account.</p>
                 <form onSubmit={handleRegister} className="flex flex-col gap-2">
+                    <input
+                        placeholder="display name"
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
                     <input
                         placeholder="username"
                         value={username}

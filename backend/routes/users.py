@@ -64,7 +64,7 @@ def get_current_user():
         return jsonify({"error": "no assigned guest name and not logged in"}), 401
 
     user = User.query.get(user_id)
-    return jsonify({"id": user.id, "username": user.username}), 200
+    return jsonify({"id": user.id, "username": user.username, "display_name": user.display_name, "email": user.email}), 200
 
 @users_bp.route('/api/users/me/lists', methods=['GET'])
 def get_user_lists():

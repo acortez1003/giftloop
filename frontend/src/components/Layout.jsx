@@ -39,7 +39,7 @@ function Layout() {
                 <div className="relative">
                     {currentUser ? (
                         <Button variant="secondary" onClick={() => setShowMenu(!showMenu)} className="text-sm font-medium">
-                            {currentUser.username}
+                            {currentUser.display_name}
                         </Button>
                     ) : (
                         <Button variant="secondary" onClick={() => setShowAuthPrompt(!showAuthPrompt)} className="text-sm font-medium">
