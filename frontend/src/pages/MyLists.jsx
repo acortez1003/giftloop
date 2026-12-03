@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import AuthPromptModal from "../components/AuthPromptModal"
 import GuestNamePromptModal from "../components/GuestNamePromptModal"
 import ListPromptModal from "../components/ListPromptModal"
+import GroupPromptModal from "../components/GroupPromptModal"
 import Button from "../components/Button"
 
 function MyLists() {
@@ -19,6 +20,7 @@ function MyLists() {
     const [showAuthPrompt, setShowAuthPrompt] = useState(false);
     const [showGuestPrompt, setShowGuestPrompt] = useState(false);
     const [showListPrompt, setShowListPrompt] = useState(false);
+    const [showGroupPrompt, setShowGroupPrompt] = useState(false);
 
     // List functions
     useEffect(() => {
@@ -110,7 +112,6 @@ function MyLists() {
         <div className="max-w-2xl mx-auto px-4 py-8">
             <h1 className="text-2xl font-bold mb-6">Welcome to GiftLoop</h1>
 
-            {/* Create List */}
             {showListPrompt && (
                 <ListPromptModal
                     onClose={() => setShowListPrompt(false)}
@@ -123,6 +124,33 @@ function MyLists() {
                         setShowListPrompt(false);
                         setPendingListToken(token);
                         setShowGuestPrompt(true);
+                    }}
+                />
+            )}
+
+            {showGroupPrompt && (
+                <GroupPromptModal 
+                    onClose={() => setShowGroupPrompt(false)}
+                    onGroupAdded={(data) => {
+                        setMyGroups((prev) => [...prev, data]);
+                        setShowGroupPrompt(false);
+                        navigate(`/groups/${data.token}`);
+                    }}
+                    onNeedsAuth={() => {
+                        setShowGroupPrompt(false);
+                        setShowAuthPrompt(true);
+                    }}
+                />
+            )}
+
+            {showAuthPrompt && (
+                <AuthPromptModal
+                    onClose={() => setShowAuthPrompt(false)}
+                    onLoginSuccess={(user) => {
+                        console.log('Logged in as', user.username);
+                    }}
+                    onRegisterSuccess={(user) => {
+                        console.log('Registered as', user.username);
                     }}
                 />
             )}
@@ -178,32 +206,11 @@ function MyLists() {
 
             <hr className="border-gray-200 mb-8" />
 
-            {/* Create Group */}
-            <h2 className="text-lg font-semibold mb-3">My Groups</h2>
-            <form onSubmit={handleCreateGroup} className="flex gap-2 mb-6">
-                <input
-                    value={groupName}
-                    onChange={(e) => setGroupName(e.target.value)}
-                    placeholder="Group name"
-                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <Button type="submit">Create Group</Button>
-            </form>
-
-            {showAuthPrompt && (
-                <AuthPromptModal
-                    onClose={() => setShowAuthPrompt(false)}
-                    onLoginSuccess={(user) => {
-                        console.log('Logged in as', user.username);
-                    }}
-                    onRegisterSuccess={(user) => {
-                        console.log('Registered as', user.username);
-                    }}
-                />
-            )}
-
             {/* My Groups */}
             <section className="mb-8">
+                <h2 className="text-lg font-semibold mb-3">My Groups
+                    <Button onClick={() => setShowGroupPrompt(true)} className="mx-2">+</Button>
+                </h2>
                 {myGroups && myGroups.length > 0 ? (
                     <div className="flex flex-col gap-2">
                         {myGroups.map((group) => (
