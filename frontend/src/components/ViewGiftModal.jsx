@@ -33,6 +33,7 @@ function ViewGiftModal({ isRecipient, giftData, onDelete,  onClaim, onClose }) {
 
         if(res.ok) {
             onClaim(data);
+            setMessage("Claim updated.");
         } else {
             setMessage(data);
         }
@@ -43,7 +44,7 @@ function ViewGiftModal({ isRecipient, giftData, onDelete,  onClaim, onClose }) {
             <div className="bg-white rounded-lg p-6 w-full max-w-sm">
                 <h1 className="text-xl font-bold mb-1">{giftData.name}</h1>
                 {giftData.price && (
-                    <p className="text-lg font-semibold text-blue-600 mb-3">${giftData.price}</p>
+                    <p className="text-lg font-semibold mb-3">${giftData.price}</p>
                 )}
 
                 {giftData.description && (
@@ -76,7 +77,7 @@ function ViewGiftModal({ isRecipient, giftData, onDelete,  onClaim, onClose }) {
                     </div>
                 )}
 
-                {message && <p className="text-red-600 text-sm mt-3">{message}</p>}
+                {message && <p className="text-purple-600 text-sm mt-3">{message}</p>}
 
                 <Button variant="secondary" onClick={onClose} className="mt-3 w-full">Close</Button>
             </div>
