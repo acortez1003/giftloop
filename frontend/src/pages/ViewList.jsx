@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import GuestSelectionPromptModal from "../components/GuestSelectionPromptModal";
 import Button from "../components/Button";
 import GiftPromptModal from '../components/GiftPromptModal';
+import ViewGiftModal from '../components/ViewGiftModal';
 
 function ViewList() {
     const { token } = useParams();
@@ -10,6 +11,7 @@ function ViewList() {
     const [message, setMessage] = useState('');
     const [showGiftPrompt, setShowGiftPrompt] = useState(false);
     const [showGuestPrompt, setShowGuestPrompt] = useState(true);
+    const [selectedGift, setSelectedGift] = useState(null);
     const [listData, setListData] = useState(null);
     const [guestData, setGuestData] = useState(null);
     const [userData, setUserData] = useState(null);
@@ -18,6 +20,7 @@ function ViewList() {
 
     const [giftData, setGiftData] = useState(null);
     const [giftName, setGiftName] = useState('');
+    const [claimData, setClaimData] = useState(null);
 
     useEffect(() => {
         async function fetchList() {
@@ -48,56 +51,6 @@ function ViewList() {
         }
         fetchGifts();
     }, [token]);
-
-    async function handleAddGift(e) {
-        e.preventDefault();
-
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/lists/${token}/gifts`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify( { name: giftName })
-        });
-
-        const data = await res.json();
-        if (res.ok) {
-            setGiftData((prev) => [...prev, data]);
-        } else {
-            setMessage(data.error);
-        }
-    }
-
-    async function handleClaim(giftId, status) {
-
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/gifts/${giftId}/claims`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ status })
-        });
-
-        const data = await res.json()
-
-        if(!res.ok) {
-            setMessage(data.error)
-        }
-    }
-
-    async function handleDelete(giftId) {
-
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/gifts/${giftId}`, {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-        });
-
-        const data = await res.json()
-        if (res.ok) {
-            setGiftData((prev) => prev.filter((g) => g.id !== giftId));
-        } else (
-            console.log(data.error)
-        )
-    }
     
     return (
         <div className="max-w-2xl mx-auto px-4 py-8">
@@ -115,7 +68,17 @@ function ViewList() {
             ) : (
                 <div>
                     <h1 className="text-2xl font-bold mb-4">{listData.name}</h1>
-
+                    {selectedGift && (
+                        <ViewGiftModal
+                            isRecipient={isRecipient}
+                            giftData={selectedGift}
+                            onClose={() => setSelectedGift(null)}
+                            onDelete={gift => {
+                                setGiftData((prev) => prev.filter((g) => g.id !== gift.id));
+                            }}
+                            onClaim={(data) => setClaimData(data)}
+                        />
+                    )}
                     {isRecipient ? (
                         <div className="mb-6">
                             <p className="text-sm text-gray-500 mb-3">You are the recipient</p>
@@ -139,29 +102,24 @@ function ViewList() {
                     {message && <p className="text-red-600 text-sm mb-4">{message}</p>}
 
                     {giftData && giftData.length > 0 ? (
-                        <div className="flex flex-col gap-2">
-                            {giftData.map((gift) => (
-                                <div key={gift.id} className="flex items-center justify-between bg-white rounded-lg shadow-sm p-4">
+                        giftData.map((gift) => (
+                            <div key={gift.id} className="bg-white rounded-lg shadow-sm p-4">
+                                <div className="flex items-center justify-between">
                                     <span className="font-medium">{gift.name}</span>
-                                    <div className="flex gap-2">
-                                        {isRecipient ? (
-                                            <Button variant="danger" onClick={() => handleDelete(gift.id)}>
-                                                Delete
-                                            </Button>
-                                        ) : (
-                                            <>
-                                                <Button variant="secondary" onClick={() => handleClaim(gift.id, "want_to_buy")}>
-                                                    Want to Buy
-                                                </Button>
-                                                <Button onClick={() => handleClaim(gift.id, "bought")}>
-                                                    Bought
-                                                </Button>
-                                            </>
-                                        )}
-                                    </div>
+                                    <Button onClick={() => setSelectedGift(gift)}>View</Button>
                                 </div>
-                            ))}
-                        </div>
+
+                                {gift.claims && gift.claims.length > 0 && (
+                                    <div className="mt-2 pl-4 border-l-2 border-gray-200 flex flex-col gap-1">
+                                        {gift.claims.map((claim) => (
+                                            <p key={claim.id} className="text-xs text-gray-500">
+                                                {claim.member_name} — {claim.status === 'bought' ? 'Bought' : 'Wants to buy'}
+                                            </p>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        ))
                     ) : (
                         <p className="text-gray-500 text-sm">No gifts to show</p>
                     )}

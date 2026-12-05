@@ -1,21 +1,41 @@
 from flask import Blueprint, request, jsonify, session
 from models import db, User, ListMember, List, Group, GroupMember, Gift, Claim
-from helpers import resolve_listmember
+from helpers import resolve_listmember, get_display_name
 
 gifts_bp = Blueprint('gifts', __name__)
 
 @gifts_bp.route('/api/lists/<token>/gifts', methods=['GET'])
 def get_list_gifts(token):
     list_obj = List.query.filter_by(token=token).first()
-
     if not list_obj:
         return jsonify({"error": "list not found"}), 404
 
+    member = resolve_listmember(list_obj.id)
+    is_recipient = member and member.id == list_obj.recipient_listmember_id
+
     gifts = Gift.query.filter_by(list_id=list_obj.id).all()
 
-    return jsonify({
-        "gifts": [{"id": l.id, "name": l.name, "price": l.price, "link": l.link, "description": l.description, "image": l.image} for l in gifts]
-    }), 200
+    gift_list = []
+    for g in gifts:
+        gift_data = {
+            "id": g.id, "name": g.name, "price": g.price,
+            "link": g.link, "description": g.description, "image": g.image
+        }
+
+        if not is_recipient:
+            claims = Claim.query.filter_by(gift_id=g.id).all()
+            gift_data["claims"] = [
+                {
+                    "id": c.id,
+                    "member_name": get_display_name(ListMember.query.get(c.listmember_id)),
+                    "status": c.status
+                }
+                for c in claims
+            ]
+
+        gift_list.append(gift_data)
+
+    return jsonify({"gifts": gift_list}), 200
 
 
 @gifts_bp.route('/api/lists/<token>/gifts', methods=['POST'])
