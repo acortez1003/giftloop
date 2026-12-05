@@ -35,7 +35,7 @@ def get_list_gifts(token):
 
         gift_list.append(gift_data)
 
-    return jsonify({"gifts": gift_list}), 200
+    return jsonify({"gifts": gift_list, "item_count": len(gift_list)}), 200
 
 
 @gifts_bp.route('/api/lists/<token>/gifts', methods=['POST'])

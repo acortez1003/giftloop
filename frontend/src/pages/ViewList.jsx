@@ -19,6 +19,7 @@ function ViewList() {
     const [isRecipient, setIsRecipient] = useState(false);
 
     const [giftData, setGiftData] = useState(null);
+    const [giftCount, setGiftCount] = useState('');
     const [giftName, setGiftName] = useState('');
     const [claimData, setClaimData] = useState(null);
 
@@ -48,6 +49,7 @@ function ViewList() {
             });
             const data = await res.json();
             setGiftData(data.gifts);
+            setGiftCount(data.item_count);
         }
         fetchGifts();
     }, [token]);
@@ -98,8 +100,9 @@ function ViewList() {
                     ) : (
                         <p className="text-sm text-gray-500 mb-6">You are a list member</p>
                     )}
-
-                    {message && <p className="text-red-600 text-sm mb-4">{message}</p>}
+                    {giftData && giftData.length > 0 && (
+                        <p className="text-sm text-gray-500 mb-6"># of items: {giftCount}</p>
+                    )}
 
                     {giftData && giftData.length > 0 ? (
                         giftData.map((gift) => (

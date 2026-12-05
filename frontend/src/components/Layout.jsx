@@ -2,6 +2,7 @@ import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import AuthPromptModal from './AuthPromptModal';
 import Button from './Button';
+import loop from '../../public/loop.png';
 
 function Layout() {
     const navigate = useNavigate();
@@ -34,7 +35,10 @@ function Layout() {
     return (
         <div className="min-h-screen flex flex-col bg-gray-50">
             <header className="flex items-center justify-between px-6 py-4 bg-white shadow-sm">
-                <Link to="/" className="text-xl font-bold text-blue-600">GiftLoop</Link>
+                <Link to="/" className="inline-flex items-center text-2xl font-bold text-purple-600">
+                GiftL<img src={loop} alt="Loop" className="items-end h-8 w-auto mx-0.5" />p
+                </Link>
+
 
                 <div className="relative">
                     {currentUser ? (
