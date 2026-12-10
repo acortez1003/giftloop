@@ -14,6 +14,9 @@ React, Flask, PostgreSQL, Docker, AWS, Nginx
 
 - **Lazy creation of members:** For groups, I made the choice to create member rows as they come, instead of creating rows for members and keeping space for data that might not get used. For example, a user can join a group, but they won't automatically be added as a listmember to all of the lists that might already exist in that group. Instead, they will be created as they inspect each list.
 
+## Database Schema
+![schema](schema.png)
+
 ## Setup
 1. Clone the repo
 ```bash
